@@ -1,0 +1,58 @@
+@model IEnumerable<MediCareMVC.Models.Booking>
+@{
+    ViewData["Title"] = "Manage Bookings";
+    Layout = "_AdminLayout";
+    var bookings = Model.ToList();
+}
+
+<section class="admin-section active">
+    <div class="section-header">
+        <h2>All <em>Bookings</em></h2>
+        <p>View and manage all patient appointments.</p>
+    </div>
+
+    <div class="admin-card">
+        <div class="admin-card-header">
+            <h3><i class="fa-solid fa-calendar-check"></i> Appointments</h3>
+            @if (bookings.Any())
+            {
+                <form asp-action="ClearAllBookings" method="post" style="display:inline;">
+                    <button type="submit" class="admin-btn danger-sm" onclick="return confirm('Clear ALL bookings?')">
+                        <i class="fa-solid fa-trash-can"></i> Clear All
+                    </button>
+                </form>
+            }
+        </div>
+        <div class="admin-card-body">
+            @if (!bookings.Any())
+            {
+                <p class="empty-msg">No bookings found.</p>
+            }
+            else
+            {
+                @foreach (var booking in bookings)
+                {
+                    <div class="booking-row">
+                        <div class="booking-row-info">
+                            <strong>@booking.Patient?.UserName</strong> booked with
+                            <strong>@booking.Doctor?.Name</strong>
+                            <span class="spec-badge">@booking.Doctor?.Specialty</span>
+                        </div>
+                        <div class="booking-row-meta">
+                            <span>@booking.Day — @booking.Time</span>
+                            <span class="booking-row-date">@booking.BookedAt.ToString("dd MMM yyyy, hh:mm tt")</span>
+                            <span class="status-badge @(booking.Status == MediCareMVC.Models.BookingStatus.Pending ? "pending" : "confirmed")">@booking.Status</span>
+                        </div>
+                        <div class="booking-row-actions">
+                            <form asp-action="DeleteBooking" asp-route-id="@booking.Id" method="post" style="display:inline;">
+                                <button type="submit" class="admin-btn danger-sm" onclick="return confirm('Delete this booking?')">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</section>

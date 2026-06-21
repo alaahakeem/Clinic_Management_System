@@ -1,0 +1,121 @@
+@model MediCareMVC.Models.Doctor
+
+@{
+    ViewData["Title"] = "Doctor Schedule";
+    Layout = "_AdminLayout";
+    
+    var pendingCount = Model.Bookings.Count(b => b.Status == MediCareMVC.Models.BookingStatus.Pending);
+    var confirmedCount = Model.Bookings.Count(b => b.Status == MediCareMVC.Models.BookingStatus.Confirmed);
+    var totalBookings = Model.Bookings.Count;
+}
+
+<section class="admin-section active">
+    <div class="section-header">
+        <h2>Doctor <em>Dashboard</em></h2>
+        <p>Welcome, Dr. @Model.Name. Here is your schedule and patient requests.</p>
+    </div>
+
+    <!-- Stat Cards -->
+    <div class="stats-grid">
+        <div class="stat-card" style="--accent:#0a9396">
+            <div class="stat-card-icon"><i class="fa-solid fa-calendar-check"></i></div>
+            <div class="stat-card-info">
+                <span class="stat-card-num">@totalBookings</span>
+                <span class="stat-card-label">Total Appointments</span>
+            </div>
+            <div class="stat-card-trend"><i class="fa-solid fa-arrow-trend-up"></i></div>
+        </div>
+        <div class="stat-card" style="--accent:#f4a261">
+            <div class="stat-card-icon"><i class="fa-solid fa-hourglass-half"></i></div>
+            <div class="stat-card-info">
+                <span class="stat-card-num">@pendingCount</span>
+                <span class="stat-card-label">Pending Requests</span>
+            </div>
+            <div class="stat-card-trend"><i class="fa-solid fa-bell"></i></div>
+        </div>
+        <div class="stat-card" style="--accent:#2dbd88">
+            <div class="stat-card-icon"><i class="fa-solid fa-check-double"></i></div>
+            <div class="stat-card-info">
+                <span class="stat-card-num">@confirmedCount</span>
+                <span class="stat-card-label">Confirmed</span>
+            </div>
+            <div class="stat-card-trend"><i class="fa-solid fa-check"></i></div>
+        </div>
+    </div>
+
+    <!-- My Info -->
+    <div class="admin-card">
+        <div class="admin-card-header">
+            <h3><i class="fa-solid fa-user-doctor"></i> My Profile Information</h3>
+        </div>
+        <div class="admin-card-body settings-info-grid">
+            <div class="settings-info-item">
+                <div class="settings-info-label">Specialty</div>
+                <div class="settings-info-value"><span class="spec-badge">@Model.Specialty</span></div>
+            </div>
+            <div class="settings-info-item">
+                <div class="settings-info-label">Phone Number</div>
+                <div class="settings-info-value">@Model.Phone</div>
+            </div>
+            <div class="settings-info-item">
+                <div class="settings-info-label">Clinic Address</div>
+                <div class="settings-info-value">@Model.Address</div>
+            </div>
+            <div class="settings-info-item">
+                <div class="settings-info-label">Available Times</div>
+                <div class="settings-info-value" style="font-size: 13px;">@Model.AvailableTimes</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Appointments List -->
+    <div class="admin-card">
+        <div class="admin-card-header">
+            <h3><i class="fa-solid fa-clipboard-list"></i> Patient Appointments</h3>
+            <span class="card-badge">@totalBookings bookings</span>
+        </div>
+        <div class="admin-card-body">
+            @if (!Model.Bookings.Any())
+            {
+                <p class="empty-msg">No appointments scheduled yet.</p>
+            }
+            else
+            {
+                @foreach (var booking in Model.Bookings.OrderByDescending(b => b.BookedAt))
+                {
+                    <div class="booking-row">
+                        <div class="booking-row-info">
+                            <strong>@(booking.Patient?.FullName ?? "Unknown Patient")</strong>
+                            <span class="spec-badge"><i class="fa-solid fa-phone" style="font-size: 10px;"></i> @(booking.Patient?.PhoneNumber ?? "No Phone")</span>
+                        </div>
+                        <div class="booking-row-meta">
+                            <span>@booking.Day — @booking.Time</span>
+                            <span class="booking-row-date">@booking.BookedAt.ToString("dd MMM yyyy")</span>
+                            <span class="status-badge @(booking.Status.ToString().ToLower())">@booking.Status</span>
+                        </div>
+                        <div class="booking-row-actions">
+                            <form asp-action="UpdateBookingStatus" method="post" style="display:inline;">
+                                <input type="hidden" name="bookingId" value="@booking.Id" />
+                                @if (booking.Status == MediCareMVC.Models.BookingStatus.Pending)
+                                {
+                                    <button type="submit" name="status" value="Confirmed" class="admin-btn edit-sm" style="color:var(--success); border-color:rgba(45,189,136,0.3); background:rgba(45,189,136,0.1);" title="Confirm">
+                                        <i class="fa-solid fa-check"></i>
+                                    </button>
+                                    <button type="submit" name="status" value="Cancelled" class="admin-btn danger-sm" title="Cancel">
+                                        <i class="fa-solid fa-xmark"></i>
+                                    </button>
+                                }
+                                else if (booking.Status == MediCareMVC.Models.BookingStatus.Confirmed)
+                                {
+                                    <button type="submit" name="status" value="Cancelled" class="admin-btn danger-sm" title="Cancel Booking">
+                                        <i class="fa-solid fa-xmark"></i>
+                                    </button>
+                                }
+                            </form>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</section>

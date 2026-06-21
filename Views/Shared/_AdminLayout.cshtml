@@ -1,0 +1,137 @@
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<MediCareMVC.Models.ApplicationUser> UserManager
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>MediCare — @ViewData["Title"]</title>
+    <link rel="stylesheet" href="~/css/custom/admin.css" asp-append-version="true"/>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="admin-body">
+
+<!-- Background -->
+<div class="admin-bg"></div>
+<div class="admin-bg-overlay"></div>
+<div class="admin-grid-lines"></div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+        <div class="sidebar-brand-icon">
+            <i class="fa-solid fa-heart-pulse"></i>
+        </div>
+        <div class="sidebar-brand-text">
+            <span class="sidebar-brand-name">MediCare</span>
+            <span class="sidebar-brand-sub">
+                @if (User.IsInRole("Admin"))
+                {
+                    <span>Admin Panel</span>
+                }
+                else
+                {
+                    <span>Doctor Panel</span>
+                }
+            </span>
+        </div>
+    </div>
+
+    <nav class="sidebar-nav">
+        @if (User.IsInRole("Admin"))
+        {
+            <div class="nav-section-label">Main</div>
+            <a class="sidebar-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")" asp-controller="Admin" asp-action="Index">
+                <i class="fa-solid fa-chart-pie"></i><span>Overview</span>
+            </a>
+            <a class="sidebar-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Doctors" ? "active" : "")" asp-controller="Admin" asp-action="Doctors">
+                <i class="fa-solid fa-user-doctor"></i><span>Doctors</span>
+            </a>
+            <a class="sidebar-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Bookings" ? "active" : "")" asp-controller="Admin" asp-action="Bookings">
+                <i class="fa-solid fa-calendar-check"></i><span>Bookings</span>
+            </a>
+
+            <div class="nav-section-label" style="margin-top:20px;">System</div>
+            <a class="sidebar-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Settings" ? "active" : "")" asp-controller="Admin" asp-action="Settings">
+                <i class="fa-solid fa-gear"></i><span>Settings</span>
+            </a>
+        }
+        else if (User.IsInRole("Doctor"))
+        {
+            <div class="nav-section-label">Dashboard</div>
+            <a class="sidebar-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")" asp-controller="DoctorDashboard" asp-action="Index">
+                <i class="fa-solid fa-user-doctor"></i><span>My Schedule</span>
+            </a>
+        }
+
+        <form asp-controller="Account" asp-action="Logout" method="post" style="margin:0;">
+            <button type="submit" class="sidebar-link logout-link" style="width:100%; background:none; border:none; cursor:pointer; text-align:left;">
+                <i class="fa-solid fa-right-from-bracket"></i><span>Logout</span>
+            </button>
+        </form>
+    </nav>
+
+    <div class="sidebar-admin-info">
+        <div class="sidebar-admin-avatar">
+            <i class="fa-solid fa-user-shield"></i>
+        </div>
+        <div>
+            <div class="sidebar-admin-name">@(User.IsInRole("Admin") ? "Admin" : "Doctor")</div>
+            <div class="sidebar-admin-email">@UserManager.GetUserName(User)</div>
+        </div>
+    </div>
+</aside>
+
+<!-- MAIN -->
+<div class="admin-main" id="adminMain">
+
+    <!-- Top Bar -->
+    <header class="admin-topbar">
+        <div class="topbar-left">
+            <button class="sidebar-toggle" onclick="toggleSidebar()">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+            <div class="topbar-title">@ViewData["Title"]</div>
+        </div>
+        <div class="topbar-right">
+            <div class="topbar-date">@DateTime.Now.ToString("dddd, dd MMM yyyy")</div>
+            <div class="topbar-badge">
+                <i class="fa-solid @(User.IsInRole("Admin") ? "fa-shield-halved" : "fa-user-doctor")"></i> @(User.IsInRole("Admin") ? "Admin" : "Doctor")
+            </div>
+        </div>
+    </header>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="admin-toast show" id="adminToast">
+            <i class="fa-solid fa-circle-check"></i>
+            <span>@TempData["Success"]</span>
+        </div>
+    }
+
+    @RenderBody()
+
+</div>
+
+<script>
+    function toggleSidebar() {
+        if (window.innerWidth <= 768) {
+            // Mobile slide-out
+            document.getElementById('sidebar').classList.toggle('open');
+        } else {
+            // Desktop collapse
+            document.getElementById('sidebar').classList.toggle('collapsed');
+            document.getElementById('adminMain').classList.toggle('expanded');
+        }
+    }
+
+    // Auto-hide toast
+    const toast = document.getElementById('adminToast');
+    if (toast) setTimeout(() => toast.classList.remove('show'), 4000);
+</script>
+
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

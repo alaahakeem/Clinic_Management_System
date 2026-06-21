@@ -1,0 +1,214 @@
+@model IEnumerable<MediCareMVC.Models.Doctor>
+@{
+    var specialty = ViewData["Specialty"]?.ToString() ?? "All";
+    ViewData["Title"] = specialty + " Doctors";
+
+    // Map specialty to icon class
+    var iconMap = new Dictionary<string, string> {
+        {"Internal Medicine", "fa-heart-pulse"},
+        {"Surgery", "fa-scissors"},
+        {"Cosmetic", "fa-spa"},
+        {"Neurology", "fa-brain"},
+        {"Psychiatry", "fa-head-side-virus"},
+        {"Ophthalmology", "fa-eye"},
+    };
+    var iconClass = iconMap.ContainsKey(specialty) ? iconMap[specialty] : "fa-user-doctor";
+}
+
+<main class="doctors-page">
+    <div class="doc-header">
+        <a asp-controller="Home" asp-action="Specialties" class="doc-back-btn">
+            <i class="fa-solid fa-arrow-left"></i> Back to Specialties
+        </a>
+        <div class="doc-header-badge">
+            <i class="fa-solid @iconClass"></i>
+            <span>@specialty Department</span>
+        </div>
+        <h1 class="doc-header-title">Our <em>@specialty</em> Doctors</h1>
+        <p class="doc-header-sub">Meet our experienced specialists and book your appointment today.</p>
+    </div>
+
+    <div class="doc-grid" id="doc-grid">
+        @if (!Model.Any())
+        {
+            <div style="text-align:center; padding:60px 20px; grid-column: 1 / -1;">
+                <i class="fa-solid fa-user-doctor" style="font-size:3rem; opacity:0.3; margin-bottom:16px;"></i>
+                <h3 style="opacity:0.5;">No doctors available yet</h3>
+                <p style="opacity:0.4;">Doctors for this specialty will appear here once added by the admin.</p>
+            </div>
+        }
+
+        @{ var delayIndex = 0; }
+        @foreach (var doctor in Model)
+        {
+            delayIndex++;
+            var times = doctor.AvailableTimes.Split(new[] { ',' , '/' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+            <div class="doc-card" style="--delay:@(0.1 * delayIndex)s">
+                <div class="doc-card-accent"></div>
+                <div class="doc-card-content">
+                    <div class="doc-avatar"><i class="fa-solid fa-user-doctor"></i></div>
+                    <div class="doc-name">@doctor.Name</div>
+                    <div class="doc-specialty-tag"><i class="fa-solid fa-circle-check"></i>@doctor.Specialty</div>
+                    <div class="doc-info">
+                        <div class="doc-info-row"><i class="fa-solid fa-location-dot"></i><span>@doctor.Address</span></div>
+                        <div class="doc-info-row"><i class="fa-solid fa-phone"></i><span>@doctor.Phone</span></div>
+                        <div class="doc-info-row"><i class="fa-solid fa-clock"></i><span>Available Times:</span></div>
+                    </div>
+                    <div class="doc-times">
+                        @foreach (var time in times)
+                        {
+                            <span class="doc-time-slot">@time</span>
+                        }
+                    </div>
+                </div>
+                <div class="doc-card-footer">
+                    <button class="doc-book-btn" onclick="openBookingModal(@doctor.Id, '@doctor.Name', '@doctor.Specialty', '@doctor.AvailableTimes')">
+                        <i class="fa-solid fa-calendar-plus"></i> Book Now
+                    </button>
+                </div>
+            </div>
+        }
+    </div>
+</main>
+
+<!-- Booking Modal -->
+<div class="booking-modal-overlay" id="bookingModal">
+    <div class="booking-modal">
+        <div class="booking-modal-header">
+            <div class="booking-modal-icon"><i class="fa-solid fa-calendar-plus"></i></div>
+            <div>
+                <h3 id="modalDocName">Doctor Name</h3>
+                <span id="modalDocSpec" class="modal-spec-tag"></span>
+            </div>
+            <button class="booking-modal-close" onclick="closeBookingModal()">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div class="booking-modal-body">
+            <div class="modal-times-preview">
+                <i class="fa-solid fa-clock"></i>
+                <span id="modalTimesStr"></span>
+            </div>
+
+            <form id="bookingForm" asp-controller="Booking" asp-action="Create" method="post">
+                <input type="hidden" name="doctorId" id="modalDoctorId" />
+
+                <div class="modal-form-group">
+                    <label>Select Day</label>
+                    <div class="modal-select-wrap">
+                        <i class="fa-solid fa-calendar-days modal-select-icon"></i>
+                        <select id="modalDaySelect" name="day" onchange="onDayChange()">
+                            <option value="">-- Select Day --</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="modal-form-group">
+                    <label>Select Time</label>
+                    <div class="modal-select-wrap">
+                        <i class="fa-solid fa-clock modal-select-icon"></i>
+                        <select id="modalHourSelect" name="time" disabled>
+                            <option value="">-- Select Day First --</option>
+                        </select>
+                    </div>
+                </div>
+
+                <p class="modal-error" id="modalError" style="display:none;">Please select both day and time!</p>
+            </form>
+        </div>
+
+        <div class="booking-modal-footer">
+            <button class="modal-cancel-btn" onclick="closeBookingModal()">Cancel</button>
+            <button class="modal-confirm-btn" onclick="confirmBooking()">
+                <i class="fa-solid fa-circle-check"></i> Confirm Booking
+            </button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    let currentTimesData = [];
+
+    function openBookingModal(doctorId, name, spec, timesStr) {
+        document.getElementById('modalDoctorId').value = doctorId;
+        document.getElementById('modalDocName').textContent = name;
+        document.getElementById('modalDocSpec').textContent = spec;
+        document.getElementById('modalTimesStr').textContent = timesStr;
+
+        // Parse times like "Mon 9AM-1PM, Wed 2PM-6PM"
+        const slots = timesStr.split(/[,\/]/).map(s => s.trim()).filter(Boolean);
+        currentTimesData = slots.map(slot => {
+            const parts = slot.split(' ');
+            return { day: parts[0], time: parts.slice(1).join(' ') };
+        });
+
+        // Populate days
+        const daySelect = document.getElementById('modalDaySelect');
+        daySelect.innerHTML = '<option value="">-- Select Day --</option>';
+        const uniqueDays = [...new Set(currentTimesData.map(d => d.day))];
+        uniqueDays.forEach(day => {
+            const opt = document.createElement('option');
+            opt.value = day;
+            opt.textContent = day;
+            daySelect.appendChild(opt);
+        });
+
+        // Reset hour
+        const hourSelect = document.getElementById('modalHourSelect');
+        hourSelect.innerHTML = '<option value="">-- Select Day First --</option>';
+        hourSelect.disabled = true;
+
+        document.getElementById('modalError').style.display = 'none';
+        document.getElementById('bookingModal').classList.add('show');
+    }
+
+    function closeBookingModal() {
+        document.getElementById('bookingModal').classList.remove('show');
+    }
+
+    function onDayChange() {
+        const day = document.getElementById('modalDaySelect').value;
+        const hourSelect = document.getElementById('modalHourSelect');
+        hourSelect.innerHTML = '';
+
+        if (!day) {
+            hourSelect.innerHTML = '<option value="">-- Select Day First --</option>';
+            hourSelect.disabled = true;
+            return;
+        }
+
+        const timesForDay = currentTimesData.filter(d => d.day === day);
+        timesForDay.forEach(t => {
+            // Parse range like "9AM-1PM" into individual hours
+            const hours = expandTimeRange(t.time);
+            hours.forEach(h => {
+                const opt = document.createElement('option');
+                opt.value = h;
+                opt.textContent = h;
+                hourSelect.appendChild(opt);
+            });
+        });
+        hourSelect.disabled = false;
+    }
+
+    function expandTimeRange(range) {
+        // Simple approach: return the range as a single option
+        return [range];
+    }
+
+    function confirmBooking() {
+        const day = document.getElementById('modalDaySelect').value;
+        const time = document.getElementById('modalHourSelect').value;
+
+        if (!day || !time) {
+            document.getElementById('modalError').style.display = 'block';
+            return;
+        }
+
+        document.getElementById('bookingForm').submit();
+    }
+</script>
+}

@@ -1,0 +1,102 @@
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<MediCareMVC.Models.ApplicationUser> SignInManager
+@inject UserManager<MediCareMVC.Models.ApplicationUser> UserManager
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MediCare — @ViewData["Title"]</title>
+    <link rel="stylesheet" href="~/css/custom/style.css" asp-append-version="true" />
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="home-page">
+
+    <div class="home-bg-image"></div>
+    <div class="home-bg-overlay"></div>
+
+    <!-- NAVBAR -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-inner">
+
+            <a asp-controller="Home" asp-action="Index" class="nav-brand">
+                <div class="nav-brand-icon">
+                    <i class="fa-solid fa-heart-pulse"></i>
+                </div>
+                <span class="nav-brand-name">MediCare</span>
+            </a>
+
+            <div class="nav-right">
+                <ul class="nav-links" id="navLinks">
+                    <li><a asp-controller="Home" asp-action="Index" class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Index" && ViewContext.RouteData.Values["controller"]?.ToString() == "Home" ? "active" : "")">Home</a></li>
+                    <li><a asp-controller="Home" asp-action="Specialties" class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Specialties" ? "active" : "")">Specialties</a></li>
+                    <li><a asp-controller="Booking" asp-action="Index" class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Booking" ? "active" : "")">Booking</a></li>
+                    <li><a asp-controller="Home" asp-action="Contact" class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Contact" ? "active" : "")">Contact</a></li>
+                </ul>
+
+                <div class="nav-divider"></div>
+
+                @if (SignInManager.IsSignedIn(User))
+                {
+                    <div class="nav-user" id="navUser">
+                        <i class="fa-solid fa-circle-user"></i>
+                        <span id="navUserPhone">@UserManager.GetUserName(User)</span>
+                    </div>
+                    <form asp-controller="Account" asp-action="Logout" method="post" style="display:inline;">
+                        <button type="submit" class="nav-logout">
+                            <i class="fa-solid fa-right-from-bracket"></i>
+                            <span>Logout</span>
+                        </button>
+                    </form>
+                }
+
+                <button class="hamburger" id="hamburger" onclick="toggleMenu()" aria-label="Toggle menu">
+                    <span></span><span></span><span></span>
+                </button>
+            </div>
+
+        </div>
+
+        <!-- Mobile Dropdown -->
+        <div class="mobile-menu" id="mobileMenu">
+            <a asp-controller="Home" asp-action="Index" class="mob-link"><i class="fa-solid fa-house"></i> Home</a>
+            <a asp-controller="Home" asp-action="Specialties" class="mob-link"><i class="fa-solid fa-stethoscope"></i> Specialties</a>
+            <a asp-controller="Booking" asp-action="Index" class="mob-link"><i class="fa-solid fa-calendar-check"></i> Booking</a>
+            <a asp-controller="Home" asp-action="Contact" class="mob-link"><i class="fa-solid fa-envelope"></i> Contact</a>
+            @if (SignInManager.IsSignedIn(User))
+            {
+                <form asp-controller="Account" asp-action="Logout" method="post">
+                    <button type="submit" class="mob-logout">
+                        <i class="fa-solid fa-right-from-bracket"></i> Logout
+                    </button>
+                </form>
+            }
+        </div>
+    </nav>
+
+    @RenderBody()
+
+    <script>
+        function toggleMenu() {
+            const menu = document.getElementById('mobileMenu');
+            const hamburger = document.getElementById('hamburger');
+            menu.classList.toggle('open');
+            hamburger.classList.toggle('active');
+        }
+
+        // Navbar scroll effect
+        window.addEventListener('scroll', () => {
+            const navbar = document.getElementById('navbar');
+            if (window.scrollY > 30) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

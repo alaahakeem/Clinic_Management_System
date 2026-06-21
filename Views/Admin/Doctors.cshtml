@@ -1,0 +1,197 @@
+@model IEnumerable<MediCareMVC.Models.Doctor>
+@{
+    ViewData["Title"] = "Manage Doctors";
+    Layout = "_AdminLayout";
+    var doctors = Model.ToList();
+}
+
+<section class="admin-section active">
+    <div class="section-header">
+        <h2>Manage <em>Doctors</em></h2>
+        <p>Add, edit, or remove doctors from the system.</p>
+    </div>
+
+    <!-- Add Doctor Form -->
+    <div class="admin-card">
+        <div class="admin-card-header">
+            <h3><i class="fa-solid fa-user-plus"></i> Add New Doctor</h3>
+        </div>
+        <div class="admin-card-body">
+            <form asp-action="CreateDoctor" method="post">
+                <div class="form-grid">
+                    <div class="af-group">
+                        <label>Doctor Name</label>
+                        <div class="af-input-wrap">
+                            <i class="fa-solid fa-user af-icon"></i>
+                            <input type="text" name="Name" placeholder="Dr. Full Name" required />
+                        </div>
+                    </div>
+                    <div class="af-group">
+                        <label>Specialty</label>
+                        <div class="af-input-wrap">
+                            <i class="fa-solid fa-stethoscope af-icon"></i>
+                            <select name="Specialty" required>
+                                <option value="">Select Specialty</option>
+                                <option>Internal Medicine</option>
+                                <option>Surgery</option>
+                                <option>Cosmetic</option>
+                                <option>Neurology</option>
+                                <option>Psychiatry</option>
+                                <option>Ophthalmology</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="af-group">
+                        <label>Phone Number</label>
+                        <div class="af-input-wrap">
+                            <i class="fa-solid fa-phone af-icon"></i>
+                            <input type="text" name="Phone" placeholder="+20 1xx xxx xxxx" />
+                        </div>
+                    </div>
+                    <div class="af-group">
+                        <label>Address</label>
+                        <div class="af-input-wrap">
+                            <i class="fa-solid fa-location-dot af-icon"></i>
+                            <input type="text" name="Address" placeholder="Clinic address" />
+                        </div>
+                    </div>
+                    <div class="af-group full-width">
+                        <label>Available Times</label>
+                        <div class="af-input-wrap">
+                            <i class="fa-solid fa-clock af-icon"></i>
+                            <input type="text" name="AvailableTimes" placeholder="e.g. Mon 9AM-1PM, Wed 2PM-6PM" />
+                        </div>
+                    </div>
+                </div>
+                <button type="submit" class="admin-btn primary">
+                    <i class="fa-solid fa-plus"></i> Add Doctor
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Doctors List -->
+    <div class="admin-card">
+        <div class="admin-card-header">
+            <h3><i class="fa-solid fa-list"></i> All Doctors</h3>
+            <span class="card-badge">@doctors.Count doctors</span>
+        </div>
+        <div class="admin-card-body">
+            @if (!doctors.Any())
+            {
+                <p class="empty-msg">No doctors added yet.</p>
+            }
+            else
+            {
+                @foreach (var doctor in doctors)
+                {
+                    <div class="doctor-row">
+                        <div class="doctor-row-info">
+                            <div class="doctor-row-name">
+                                <i class="fa-solid fa-user-doctor"></i> @doctor.Name
+                            </div>
+                            <div class="doctor-row-meta">
+                                <span class="spec-badge">@doctor.Specialty</span>
+                                <span><i class="fa-solid fa-phone"></i> @doctor.Phone</span>
+                                <span><i class="fa-solid fa-clock"></i> @doctor.AvailableTimes</span>
+                            </div>
+                        </div>
+                        <div class="doctor-row-actions">
+                            <button class="admin-btn ghost-sm" onclick="openEditModal(@doctor.Id, '@doctor.Name.Replace("'", "\\'")' , '@doctor.Specialty', '@doctor.Phone?.Replace("'", "\\'")' , '@doctor.Address?.Replace("'", "\\'")' , '@doctor.AvailableTimes?.Replace("'", "\\'")' )">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                            <form asp-action="DeleteDoctor" asp-route-id="@doctor.Id" method="post" style="display:inline;">
+                                <button type="submit" class="admin-btn danger-sm" onclick="return confirm('Delete @doctor.Name?')">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</section>
+
+<!-- Edit Doctor Modal -->
+<div class="admin-modal-overlay" id="editModal">
+    <div class="admin-modal">
+        <div class="admin-modal-header">
+            <h3><i class="fa-solid fa-pen-to-square"></i> Edit Doctor</h3>
+            <button class="modal-close" onclick="closeEditModal()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <form asp-action="EditDoctor" method="post">
+            <div class="admin-modal-body">
+                <input type="hidden" name="Id" id="editDocId" />
+                <div class="form-grid">
+                    <div class="af-group">
+                        <label>Doctor Name</label>
+                        <div class="af-input-wrap">
+                            <i class="fa-solid fa-user af-icon"></i>
+                            <input type="text" name="Name" id="editDocName" required />
+                        </div>
+                    </div>
+                    <div class="af-group">
+                        <label>Specialty</label>
+                        <div class="af-input-wrap">
+                            <i class="fa-solid fa-stethoscope af-icon"></i>
+                            <select name="Specialty" id="editDocSpec">
+                                <option>Internal Medicine</option>
+                                <option>Surgery</option>
+                                <option>Cosmetic</option>
+                                <option>Neurology</option>
+                                <option>Psychiatry</option>
+                                <option>Ophthalmology</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="af-group">
+                        <label>Phone</label>
+                        <div class="af-input-wrap">
+                            <i class="fa-solid fa-phone af-icon"></i>
+                            <input type="text" name="Phone" id="editDocPhone" />
+                        </div>
+                    </div>
+                    <div class="af-group">
+                        <label>Address</label>
+                        <div class="af-input-wrap">
+                            <i class="fa-solid fa-location-dot af-icon"></i>
+                            <input type="text" name="Address" id="editDocAddr" />
+                        </div>
+                    </div>
+                    <div class="af-group full-width">
+                        <label>Available Times</label>
+                        <div class="af-input-wrap">
+                            <i class="fa-solid fa-clock af-icon"></i>
+                            <input type="text" name="AvailableTimes" id="editDocTimes" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="admin-modal-footer">
+                <button type="button" class="admin-btn ghost" onclick="closeEditModal()">Cancel</button>
+                <button type="submit" class="admin-btn primary">
+                    <i class="fa-solid fa-floppy-disk"></i> Save Changes
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    function openEditModal(id, name, spec, phone, addr, times) {
+        document.getElementById('editDocId').value = id;
+        document.getElementById('editDocName').value = name;
+        document.getElementById('editDocSpec').value = spec;
+        document.getElementById('editDocPhone').value = phone;
+        document.getElementById('editDocAddr').value = addr;
+        document.getElementById('editDocTimes').value = times;
+        document.getElementById('editModal').classList.add('active');
+    }
+
+    function closeEditModal() {
+        document.getElementById('editModal').classList.remove('active');
+    }
+</script>
+}

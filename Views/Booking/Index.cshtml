@@ -1,0 +1,140 @@
+@model IEnumerable<MediCareMVC.Models.Booking>
+@{
+    ViewData["Title"] = "My Bookings";
+    var bookings = Model.ToList();
+    var total = bookings.Count;
+    var pending = bookings.Count(b => b.Status == MediCareMVC.Models.BookingStatus.Pending);
+    var confirmed = bookings.Count(b => b.Status == MediCareMVC.Models.BookingStatus.Confirmed);
+}
+
+<!-- PAGE -->
+<main class="booking-page">
+
+    <!-- Header -->
+    <div class="booking-header">
+        <div class="booking-badge">
+            <i class="fa-solid fa-calendar-check"></i>
+            <span>Appointments Manager</span>
+        </div>
+        <h1 class="booking-title">My <em>Bookings</em></h1>
+        <p class="booking-sub">All your scheduled appointments in one place.</p>
+    </div>
+
+    @if (TempData["BookingSuccess"] != null)
+    {
+        <div class="booking-toast show" id="bookingToast">
+            <i class="fa-solid fa-circle-check"></i>
+            <span>@TempData["BookingSuccess"]</span>
+        </div>
+    }
+
+    <!-- Stats row -->
+    @if (total > 0)
+    {
+        <div class="booking-stats" id="bookingStats">
+            <div class="bk-stat">
+                <div class="bk-stat-icon">
+                    <i class="fa-solid fa-calendar-check"></i>
+                </div>
+                <div class="bk-stat-info">
+                    <span class="bk-stat-num">@total</span>
+                    <span class="bk-stat-label">Total Bookings</span>
+                </div>
+            </div>
+            <div class="bk-stat">
+                <div class="bk-stat-icon">
+                    <i class="fa-solid fa-clock"></i>
+                </div>
+                <div class="bk-stat-info">
+                    <span class="bk-stat-num">@pending</span>
+                    <span class="bk-stat-label">Pending</span>
+                </div>
+            </div>
+            <div class="bk-stat">
+                <div class="bk-stat-icon">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+                <div class="bk-stat-info">
+                    <span class="bk-stat-num">@confirmed</span>
+                    <span class="bk-stat-label">Confirmed</span>
+                </div>
+            </div>
+        </div>
+    }
+
+    @if (total == 0)
+    {
+        <!-- Empty state -->
+        <div class="booking-empty" id="bookingEmpty">
+            <div class="empty-icon">
+                <i class="fa-solid fa-calendar-xmark"></i>
+            </div>
+            <h3>No appointments yet</h3>
+            <p>You haven't booked any appointments. Browse our specialists and book your first one!</p>
+            <a asp-controller="Home" asp-action="Specialties" class="empty-cta">
+                <i class="fa-solid fa-stethoscope"></i> Browse Specialties
+            </a>
+        </div>
+    }
+    else
+    {
+        <!-- Bookings list -->
+        <div class="booking-list" id="bookingList">
+            @{ var index = 0; }
+            @foreach (var booking in bookings)
+            {
+                index++;
+                <div class="bk-card" style="--delay:@(0.1 * index)s">
+                    <div class="bk-num">#@index</div>
+                    <div class="bk-info">
+                        <div class="bk-field">
+                            <span class="bk-field-label">Doctor</span>
+                            <span class="bk-field-value">@booking.Doctor?.Name</span>
+                        </div>
+                        <div class="bk-field">
+                            <span class="bk-field-label">Specialty</span>
+                            <span class="bk-field-value">@booking.Doctor?.Specialty</span>
+                        </div>
+                        <div class="bk-field">
+                            <span class="bk-field-label">Appointment</span>
+                            <span class="bk-field-value highlight">
+                                <div class="bk-date-badge">
+                                    <i class="fa-solid fa-calendar-day"></i> @booking.Day @booking.Time
+                                </div>
+                            </span>
+                        </div>
+                        <div class="bk-field">
+                            <span class="bk-field-label">Status</span>
+                            <span class="bk-field-value" style="color: @(booking.Status == MediCareMVC.Models.BookingStatus.Pending ? "#e9d8a6" : booking.Status == MediCareMVC.Models.BookingStatus.Confirmed ? "#2dbd88" : "#ff6b6b");">@booking.Status</span>
+                        </div>
+                    </div>
+                    <form asp-controller="Booking" asp-action="Delete" asp-route-id="@booking.Id" method="post" style="display:inline;">
+                        <button type="submit" class="bk-remove-btn" title="Remove booking" onclick="return confirm('Are you sure you want to remove this booking?')">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </form>
+                </div>
+            }
+        </div>
+
+        <!-- Clear all -->
+        <div class="booking-clear-wrap" id="clearWrap">
+            <form asp-controller="Booking" asp-action="DeleteAll" method="post">
+                <button type="submit" class="booking-clear-btn" onclick="return confirm('Are you sure you want to clear ALL bookings?')">
+                    <i class="fa-solid fa-trash-can"></i> Clear All Appointments
+                </button>
+            </form>
+        </div>
+    }
+
+</main>
+
+@section Scripts {
+    <script>
+        // Auto-hide toast after 4 seconds
+        const toast = document.getElementById('bookingToast');
+        if (toast) {
+            setTimeout(() => toast.classList.remove('show'), 4000);
+        }
+    </script>
+}

@@ -1,0 +1,97 @@
+@model MediCareMVC.ViewModels.RegisterViewModel
+@{
+    ViewData["Title"] = "Register";
+    Layout = "_AuthLayout";
+}
+
+<div class="card-wrapper">
+    <div class="card">
+
+        <div class="tab-switcher">
+            <a asp-action="Login" class="tab-btn" id="loginTab">Login</a>
+            <a asp-action="Register" class="tab-btn active" id="signupTab">Sign Up</a>
+            <div class="tab-indicator" id="tabIndicator" style="transform: translateX(100%)"></div>
+        </div>
+
+        @if (!ViewData.ModelState.IsValid && ViewData.ModelState.ErrorCount > 0)
+        {
+            <div class="toast show" id="toast">
+                @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                {
+                    <span>@error.ErrorMessage</span><br />
+                }
+            </div>
+        }
+
+        <div class="form-section active" id="signupSection">
+            <div class="form-header">
+                <h2>Create account</h2>
+                <p>Join MediCare Clinic today</p>
+            </div>
+            <form asp-action="Register" method="post">
+                <div class="form-group">
+                    <label asp-for="Email">Email Address</label>
+                    <div class="input-wrap">
+                        <i class="fa-solid fa-envelope input-icon"></i>
+                        <input asp-for="Email" type="email" placeholder="you@example.com" />
+                    </div>
+                    <span asp-validation-for="Email" class="field-error"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="PhoneNumber">Phone Number</label>
+                    <div class="input-wrap">
+                        <i class="fa-solid fa-phone input-icon"></i>
+                        <input asp-for="PhoneNumber" type="tel" placeholder="01xxxxxxxxx" maxlength="11" />
+                    </div>
+                    <span asp-validation-for="PhoneNumber" class="field-error"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="Password">Password</label>
+                    <div class="input-wrap">
+                        <i class="fa-solid fa-lock input-icon"></i>
+                        <input asp-for="Password" type="password" placeholder="Min. 6 characters" id="signupPass" />
+                        <button type="button" class="toggle-pass" onclick="togglePass('signupPass', this)" tabindex="-1">
+                            <i class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
+                    <span asp-validation-for="Password" class="field-error"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="ConfirmPassword">Confirm Password</label>
+                    <div class="input-wrap">
+                        <i class="fa-solid fa-lock input-icon"></i>
+                        <input asp-for="ConfirmPassword" type="password" placeholder="Re-enter password" id="confirmPass" />
+                        <button type="button" class="toggle-pass" onclick="togglePass('confirmPass', this)" tabindex="-1">
+                            <i class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
+                    <span asp-validation-for="ConfirmPassword" class="field-error"></span>
+                </div>
+                <button type="submit" class="btn-primary">
+                    <span>Create Account</span><i class="fa-solid fa-arrow-right-long"></i>
+                </button>
+            </form>
+            <p class="switch-hint">Already have an account? <a asp-action="Login">Sign in</a></p>
+        </div>
+
+    </div>
+    <div class="card-footer-tag">
+        <i class="fa-solid fa-shield-heart"></i> Secure &amp; Confidential
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    function togglePass(id, btn) {
+        const input = document.getElementById(id);
+        const icon = btn.querySelector('i');
+        if (input.type === 'password') {
+            input.type = 'text';
+            icon.classList.replace('fa-eye', 'fa-eye-slash');
+        } else {
+            input.type = 'password';
+            icon.classList.replace('fa-eye-slash', 'fa-eye');
+        }
+    }
+</script>
+}

@@ -1,0 +1,125 @@
+@{
+    ViewData["Title"] = "Specialties";
+}
+
+<!-- PAGE CONTENT -->
+<main class="spec-page">
+
+    <div class="spec-header">
+        <div class="spec-header-badge">
+            <i class="fa-solid fa-stethoscope"></i>
+            <span>Our Medical Departments</span>
+        </div>
+        <h1 class="spec-header-title">Choose Your <em>Specialty</em></h1>
+        <p class="spec-header-sub">
+            World-class care across all major medical fields.<br />
+            Select a specialty to meet our expert doctors.
+        </p>
+    </div>
+
+    <div class="spec-grid">
+
+        <!-- 1. Internal Medicine -->
+        <a asp-controller="Doctor" asp-action="Index" asp-route-specialty="Internal Medicine" class="spec-card" style="--delay:0.1s">
+            <div class="spec-card-glow"></div>
+            <div class="spec-card-icon"><i class="fa-solid fa-heart-pulse"></i></div>
+            <div class="spec-card-body">
+                <h3>Internal Medicine</h3>
+                <p>Comprehensive diagnosis and treatment of adult diseases affecting internal organs.</p>
+                <ul class="spec-tags">
+                    <li>Cardiology</li><li>Gastroenterology</li><li>Endocrinology</li>
+                </ul>
+            </div>
+            <div class="spec-card-footer">
+                <span>View Doctors</span>
+                <i class="fa-solid fa-arrow-right"></i>
+            </div>
+        </a>
+
+        <!-- 2. Surgery -->
+        <a asp-controller="Doctor" asp-action="Index" asp-route-specialty="Surgery" class="spec-card" style="--delay:0.2s">
+            <div class="spec-card-glow"></div>
+            <div class="spec-card-icon"><i class="fa-solid fa-scissors"></i></div>
+            <div class="spec-card-body">
+                <h3>Surgery</h3>
+                <p>Advanced surgical procedures performed by our highly experienced surgical team.</p>
+                <ul class="spec-tags">
+                    <li>General Surgery</li><li>Laparoscopic</li><li>Vascular</li>
+                </ul>
+            </div>
+            <div class="spec-card-footer">
+                <span>View Doctors</span>
+                <i class="fa-solid fa-arrow-right"></i>
+            </div>
+        </a>
+
+        <!-- 3. Cosmetic -->
+        <a asp-controller="Doctor" asp-action="Index" asp-route-specialty="Cosmetic" class="spec-card" style="--delay:0.3s">
+            <div class="spec-card-glow"></div>
+            <div class="spec-card-icon"><i class="fa-solid fa-spa"></i></div>
+            <div class="spec-card-body">
+                <h3>Cosmetic</h3>
+                <p>Aesthetic and reconstructive procedures to help you look and feel your best.</p>
+                <ul class="spec-tags">
+                    <li>Skin Care</li><li>Rhinoplasty</li><li>Fillers</li>
+                </ul>
+            </div>
+            <div class="spec-card-footer">
+                <span>View Doctors</span>
+                <i class="fa-solid fa-arrow-right"></i>
+            </div>
+        </a>
+
+        <!-- 4. Neurology -->
+        <a asp-controller="Doctor" asp-action="Index" asp-route-specialty="Neurology" class="spec-card" style="--delay:0.4s">
+            <div class="spec-card-glow"></div>
+            <div class="spec-card-icon"><i class="fa-solid fa-brain"></i></div>
+            <div class="spec-card-body">
+                <h3>Neurology</h3>
+                <p>Expert care for disorders of the brain, spine, and nervous system.</p>
+                <ul class="spec-tags">
+                    <li>Epilepsy</li><li>Stroke</li><li>Migraines</li>
+                </ul>
+            </div>
+            <div class="spec-card-footer">
+                <span>View Doctors</span>
+                <i class="fa-solid fa-arrow-right"></i>
+            </div>
+        </a>
+
+        <!-- 5. Psychiatry -->
+        <a asp-controller="Doctor" asp-action="Index" asp-route-specialty="Psychiatry" class="spec-card" style="--delay:0.5s">
+            <div class="spec-card-glow"></div>
+            <div class="spec-card-icon"><i class="fa-solid fa-head-side-virus"></i></div>
+            <div class="spec-card-body">
+                <h3>Psychiatry</h3>
+                <p>Compassionate mental health care for anxiety, depression, and beyond.</p>
+                <ul class="spec-tags">
+                    <li>Anxiety</li><li>Depression</li><li>Therapy</li>
+                </ul>
+            </div>
+            <div class="spec-card-footer">
+                <span>View Doctors</span>
+                <i class="fa-solid fa-arrow-right"></i>
+            </div>
+        </a>
+
+        <!-- 6. Ophthalmology -->
+        <a asp-controller="Doctor" asp-action="Index" asp-route-specialty="Ophthalmology" class="spec-card" style="--delay:0.6s">
+            <div class="spec-card-glow"></div>
+            <div class="spec-card-icon"><i class="fa-solid fa-eye"></i></div>
+            <div class="spec-card-body">
+                <h3>Ophthalmology</h3>
+                <p>Complete eye care from routine exams to advanced surgical vision correction.</p>
+                <ul class="spec-tags">
+                    <li>LASIK</li><li>Cataract</li><li>Retina</li>
+                </ul>
+            </div>
+            <div class="spec-card-footer">
+                <span>View Doctors</span>
+                <i class="fa-solid fa-arrow-right"></i>
+            </div>
+        </a>
+
+    </div>
+</main>

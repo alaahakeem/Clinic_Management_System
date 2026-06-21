@@ -1,0 +1,78 @@
+@{
+    ViewData["Title"] = "Dashboard Overview";
+    Layout = "_AdminLayout";
+    var recentBookings = ViewBag.RecentBookings as List<MediCareMVC.Models.Booking> ?? new List<MediCareMVC.Models.Booking>();
+}
+
+<!-- OVERVIEW SECTION -->
+<section class="admin-section active" id="section-overview">
+    <div class="section-header">
+        <h2>Dashboard <em>Overview</em></h2>
+        <p>Welcome back, Admin. Here's what's happening today.</p>
+    </div>
+
+    <!-- Stat Cards -->
+    <div class="stats-grid">
+        <div class="stat-card" style="--accent:#0a9396">
+            <div class="stat-card-icon"><i class="fa-solid fa-user-doctor"></i></div>
+            <div class="stat-card-info">
+                <span class="stat-card-num">@ViewBag.DoctorCount</span>
+                <span class="stat-card-label">Total Doctors</span>
+            </div>
+            <div class="stat-card-trend"><i class="fa-solid fa-arrow-trend-up"></i></div>
+        </div>
+        <div class="stat-card" style="--accent:#2dbd88">
+            <div class="stat-card-icon"><i class="fa-solid fa-calendar-check"></i></div>
+            <div class="stat-card-info">
+                <span class="stat-card-num">@ViewBag.BookingCount</span>
+                <span class="stat-card-label">Total Bookings</span>
+            </div>
+            <div class="stat-card-trend"><i class="fa-solid fa-arrow-trend-up"></i></div>
+        </div>
+        <div class="stat-card" style="--accent:#94d2bd">
+            <div class="stat-card-icon"><i class="fa-solid fa-stethoscope"></i></div>
+            <div class="stat-card-info">
+                <span class="stat-card-num">6</span>
+                <span class="stat-card-label">Specialties</span>
+            </div>
+            <div class="stat-card-trend"><i class="fa-solid fa-minus"></i></div>
+        </div>
+        <div class="stat-card" style="--accent:#e9d8a6">
+            <div class="stat-card-icon"><i class="fa-solid fa-users"></i></div>
+            <div class="stat-card-info">
+                <span class="stat-card-num">@ViewBag.UserCount</span>
+                <span class="stat-card-label">Registered Users</span>
+            </div>
+            <div class="stat-card-trend"><i class="fa-solid fa-arrow-trend-up"></i></div>
+        </div>
+    </div>
+
+    <!-- Recent Bookings -->
+    <div class="admin-card">
+        <div class="admin-card-header">
+            <h3><i class="fa-solid fa-clock-rotate-left"></i> Recent Bookings</h3>
+        </div>
+        <div class="admin-card-body">
+            @if (!recentBookings.Any())
+            {
+                <p class="empty-msg">No bookings yet.</p>
+            }
+            else
+            {
+                @foreach (var booking in recentBookings)
+                {
+                    <div class="booking-row">
+                        <div class="booking-row-info">
+                            <strong>@booking.Patient?.UserName</strong> booked with
+                            <strong>@booking.Doctor?.Name</strong>
+                        </div>
+                        <div class="booking-row-meta">
+                            <span>@booking.Day — @booking.Time</span>
+                            <span class="booking-row-date">@booking.BookedAt.ToString("dd MMM yyyy, hh:mm tt")</span>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</section>

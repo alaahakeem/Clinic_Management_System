@@ -1,0 +1,79 @@
+@model MediCareMVC.ViewModels.LoginViewModel
+@{
+    ViewData["Title"] = "Login";
+    Layout = "_AuthLayout";
+}
+
+<div class="card-wrapper">
+    <div class="card">
+
+        <div class="tab-switcher">
+            <a asp-action="Login" class="tab-btn active" id="loginTab">Login</a>
+            <a asp-action="Register" class="tab-btn" id="signupTab">Sign Up</a>
+            <div class="tab-indicator" id="tabIndicator"></div>
+        </div>
+
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="toast show" id="toast">
+                @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                {
+                    <span>@error.ErrorMessage</span>
+                }
+            </div>
+        }
+
+        <div class="form-section active" id="loginSection">
+            <div class="form-header">
+                <h2>Welcome back</h2>
+                <p>Sign in to your clinic account</p>
+            </div>
+            <form asp-action="Login" method="post">
+                <input type="hidden" asp-for="RememberMe" value="false"/>
+                <div class="form-group">
+                    <label asp-for="PhoneNumber">Phone Number</label>
+                    <div class="input-wrap">
+                        <i class="fa-solid fa-phone input-icon"></i>
+                        <input asp-for="PhoneNumber" type="tel" placeholder="01xxxxxxxxx" maxlength="11"/>
+                    </div>
+                    <span asp-validation-for="PhoneNumber" class="field-error"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="Password">Password</label>
+                    <div class="input-wrap">
+                        <i class="fa-solid fa-lock input-icon"></i>
+                        <input asp-for="Password" type="password" placeholder="••••••••" id="loginPass"/>
+                        <button type="button" class="toggle-pass" onclick="togglePass('loginPass', this)" tabindex="-1">
+                            <i class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
+                    <span asp-validation-for="Password" class="field-error"></span>
+                </div>
+                <button type="submit" class="btn-primary">
+                    <span>Sign In</span><i class="fa-solid fa-arrow-right-long"></i>
+                </button>
+            </form>
+            <p class="switch-hint">Don't have an account? <a asp-action="Register">Create one</a></p>
+        </div>
+
+    </div>
+    <div class="card-footer-tag">
+        <i class="fa-solid fa-shield-heart"></i> Secure &amp; Confidential
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function togglePass(id, btn) {
+            const input = document.getElementById(id);
+            const icon = btn.querySelector('i');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.replace('fa-eye', 'fa-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.replace('fa-eye-slash', 'fa-eye');
+            }
+        }
+    </script>
+}

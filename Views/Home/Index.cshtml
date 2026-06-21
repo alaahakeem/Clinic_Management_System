@@ -1,0 +1,58 @@
+@{
+    ViewData["Title"] = "Home";
+}
+
+<!-- HERO -->
+<main class="hero">
+    <div class="hero-content">
+
+        <div class="hero-badge">
+            <i class="fa-solid fa-shield-heart"></i>
+            <span>Trusted Healthcare Since 2010</span>
+        </div>
+
+        <h1 class="hero-title">
+            Welcome to<br />
+            <em>Our Clinic</em>
+        </h1>
+
+        <p class="hero-sub">
+            We are here to take care of you.<br />
+            Your health is our highest priority.
+        </p>
+
+        <div class="hero-actions">
+            <a asp-controller="Home" asp-action="Specialties" class="cta-primary">
+                <i class="fa-solid fa-calendar-plus"></i> Book Appointment
+            </a>
+            <a asp-controller="Home" asp-action="Specialties" class="cta-ghost">
+                Explore Specialties <i class="fa-solid fa-arrow-right"></i>
+            </a>
+        </div>
+
+        <div class="stats-bar">
+            <div class="stat-item">
+                <span class="stat-num">15+</span>
+                <span class="stat-label">Specialties</span>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+                <span class="stat-num">80+</span>
+                <span class="stat-label">Doctors</span>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+                <span class="stat-num">50k+</span>
+                <span class="stat-label">Patients</span>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+                <span class="stat-num">24/7</span>
+                <span class="stat-label">Support</span>
+            </div>
+        </div>
+
+    </div>
+</main>
+
+<div class="scroll-hint"><i class="fa-solid fa-chevron-down"></i></div>
